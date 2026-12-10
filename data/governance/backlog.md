@@ -8,7 +8,7 @@ Proyek ini adalah **latihan kursus**, bukan sistem produksi. Backlog dibagi menj
 |---|---|---|
 | 1 | Uji Open WebUI dari chat: cuti ayah vs hukum Indonesia, pay level sebagai `employee`, jam Jakarta | Tool sudah terpanggil (terbukti di audit log). Tinggal dicoba sekali oleh pengguna. |
 | 18 | Retrieval kata Indonesia ke manual Inggris | **Selesai 10 Des.** Kueri Indonesia diterjemahkan ke Inggris sebelum dicari (`search_text()` di `rag_engine_day2.py`; matikan dengan `DAY2_TRANSLATE_QUERY=false`). Pengukuran `app/17_eval_retrieval.py` pada 30 pertanyaan: hit@1 43% → 87%, hit@3 60% → 100%. Regresi penuh sengaja tidak ditunggu (latihan): hanya diuji langsung ("cuti ayah" kini menemukan pasal paternity). |
-| 19 | Cakupan 15 dari 208 halaman (mis. cuti sakit belum ada) | Sengaja kecil untuk latihan; sistem menjawab "tidak tahu". Cukup dijelaskan ke peserta. |
+| 19 | ~~Cakupan 15 dari 208 halaman~~ | **Selesai 10 Des:** seluruh bab (halaman 11-208) diingest otomatis lewat `app/18_ingest_full_manual.py`: 335 potongan + 15 objek Day-2 = 350 titik. Penandaan sensitif otomatis berbasis kata kunci; laporan tinjauan: `data/reports/day2/full_ingest_report.md`. Tes regresi penuh belum dijalankan (hanya 8 pertanyaan cek cepat). |
 
 ## Selesai
 

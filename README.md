@@ -48,7 +48,8 @@ Indeks tidak ikut repo (`data/qdrant_storage/` diabaikan git), jadi buat ulang d
 
 ```bash
 .venv/bin/python app/04_index_qdrant.py        # indeks Day-1
-.venv/bin/python app/09_index_day2_qdrant.py   # indeks Day-2 (objek pengetahuan)
+.venv/bin/python app/09_index_day2_qdrant.py   # indeks Day-2 (15 objek tulisan tangan; membuat ulang koleksi)
+.venv/bin/python app/18_ingest_full_manual.py  # tambah seluruh manual (335 potongan); jalankan SETELAH 09
 ```
 
 Selalu pakai `.venv/bin/python`, bukan `python` dari sistem.
@@ -107,7 +108,7 @@ scripts/             start_stack.sh
 
 - Server MCP HTTP **tanpa autentikasi**; semua klien di mesin ikut berperan sama.
 - Sesi HITL di layanan agent disimpan di memori; identitas reviewer hanya label.
-- Cakupan objek pengetahuan Day-2 baru 15 dari 208 halaman; di luar itu dijawab "tidak tahu".
+- Potongan otomatis dari seluruh bab (`app/18_ingest_full_manual.py`) lebih berisik daripada 15 objek tulisan tangan, dan penandaan sensitifnya heuristik kata kunci (tinjau `data/reports/day2/full_ingest_report.md`).
 - Pencarian memakai embedding bahasa Inggris (`bge-small-en-v1.5`); pertanyaan Indonesia diterjemahkan LLM ke bahasa Inggris dulu (mati dengan `DAY2_TRANSLATE_QUERY=false`).
 - Belum diuji: Claude Desktop, tombol Subscribe di MCP Inspector, contoh Flowise.
 

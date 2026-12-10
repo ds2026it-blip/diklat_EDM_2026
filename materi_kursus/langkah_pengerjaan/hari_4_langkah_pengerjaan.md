@@ -224,9 +224,23 @@ Logika agent (ReAct, HITL, gerbang) tidak terpengaruh; hanya cara menyambung yan
 4. Ganti peran server ke `manager`, ulangi pertanyaan "pay level Assistant General Manager"; catat perbedaan jawaban dibanding `employee`.
 5. (Tantangan) Buat `approver` ketiga yang menulis keputusan ke berkas, bukan meminta input.
 
+## 9. Ingest seluruh bab dengan penandaan sensitif otomatis
+
+Sebelumnya sistem hanya tahu 15 objek tulisan tangan (sebagian besar Chapter 6). `app/18_ingest_full_manual.py` menambah seluruh manual:
+
+1. **Teks per halaman dengan `pypdf`**, karena markdown hasil Docling tidak punya penanda halaman, padahal sitasi wajib memakai halaman PDF. Bab dideteksi dari baris `CHAPTER N` (halaman 11 sampai 208; halaman 1-10 adalah sampul dan daftar isi, tidak diindeks). Judul bab dari daftar isi.
+2. **Pemotongan ~1200 karakter per bab**, berhenti di judul (huruf kapital/bernomor) bila potongan sudah ≥500 karakter; potongan <120 karakter digabung ke sebelumnya. Hasil: 335 potongan (min 160, median 1204, maks 1302 karakter).
+3. **Metadata** sama seperti objek Day-2: bab, halaman, `citation_label` (`...Chapter N — judul, bagian, PDF p.X`), `retrieval_priority: medium`, `source_object_type: auto_chunk`. ID `IIMA-HR-AUTO-Cbb-nnn`, id titik mulai 1000.
+4. **Penandaan sensitif (heuristik kata kunci)**: form data pribadi/nominasi/deklarasi → `hr_only`; tabel *Scales of Pay* (Chapter 3) → `manager_only`; kata kunci pelecehan/disiplin/pengaduan (dan seluruh Chapter 20) → tipe `sensitive_policy` tetap `public_internal`.
+5. **Indeks**: menambah ke koleksi `iima_hr_policy_day2` tanpa menyentuh 15 objek lama (titik `auto_chunk` lama dihapus dulu, jadi skrip idempoten). Total 350 titik. `09_index_day2_qdrant.py` membuat ulang koleksi, jadi jalankan `18` lagi sesudahnya.
+
+**Pelajaran penting (aturan pertama terlalu lebar).** Percobaan pertama menandai 17 potongan sebagai terbatas, termasuk pasal cuti melahirkan (hanya karena menyebut "medical certificate") dan bagian *Penalties* (karena menyebut "pay scale"). Gerbang `access_denied` memblokir bila potongan terbatas lebih relevan daripada semua potongan yang boleh dibaca, jadi penandaan berlebihan membuat pertanyaan umum ikut ditolak. Aturan dipersempit hingga 4 potongan terbatas (form deklarasi/nominasi, satu tabel skala gaji, satu nominasi superannuation). Laporan peninjauan: `data/reports/day2/full_ingest_report.md`.
+
+**Cek cepat sebagai `employee`:** cuti ayah tetap ke objek `PATERNITY-5.7.1` (0,89); pay level AGM tetap diblokir (`PAYLEVEL-AGM` 0,81); pertanyaan baru dari bab lain menemukan potongan yang benar (fasilitas medis p.117, rumah dinas p.153, training induksi p.163, retensi dokumen p.206, LTC p.132). "Prosedur klaim LTC" menempatkan potongan yang benar di urutan 2-3, bukan 1, karena singkatan LTC. **Belum dilakukan:** regresi penuh (`16_run_all_tests.py`); tes lama dirancang untuk 15 objek, jadi skor dan ambang `access_denied` bisa bergeser.
+
 ## Yang masih terbuka (lihat backlog)
 
 - ~~Preset model Open WebUI~~: selesai dan terverifikasi lewat audit log. Masih disarankan mengulang contoh cuti ayah vs hukum Indonesia dan pertanyaan pay level sebagai `employee`.
 - HITL: identitas pemberi persetujuan dan checkpointer persisten (Pipe dan HITL via Open WebUI: selesai, bagian 8).
-- Retrieval Indonesia → Inggris, cakupan 15 dari 208 halaman.
+- Retrieval Indonesia → Inggris. Cakupan 15 halaman sudah diperluas ke seluruh manual (bagian 9).
 - Keputusan manusia: matriks akses, kebijakan pengungkapan keberadaan dokumen, skor evaluasi manual, B-10 LiteLLM.
