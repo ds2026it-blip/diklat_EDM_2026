@@ -1,0 +1,10 @@
+page_range,object_type,business_meaning,rag_treatment,risk_if_wrong
+1,cover_visual,Document identity,metadata_only,Not critical
+5-10,table_of_contents,Document navigation,low_priority_structure,May pollute retrieval
+14,visual_diagram,Organization structure,visual_caption,Diagram knowledge may be lost
+22-37,complex_table,Recruitment criteria,table_row_chunking,Columns and rows may be mixed
+38-39,wide_table,Pay matrix,special_table_extraction,Table may be unreadable
+42-53,form_template,HR administrative form,form_schema_extraction,Form may be mistaken as policy
+55-76,narrative_policy,Conduct and disciplinary policy,clause_aware_rag,Sensitive answer may be misleading
+78-84,narrative_policy,Leave and attendance,clause_aware_rag,Clause context may be split
+95-105,mixed_policy_table,Promotion policy,hybrid_chunking,Scoring logic may be incomplete

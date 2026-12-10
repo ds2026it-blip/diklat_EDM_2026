@@ -1,0 +1,7 @@
+-r requirements.txt
+fastapi==0.165.2
+uvicorn[standard]==0.56.0
+streamlit==1.68.0
+langgraph==1.2.25
+pydantic-settings==2.16.4
+requests==2.34.2

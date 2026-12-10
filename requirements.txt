@@ -1,0 +1,15 @@
+langchain
+langchain-community
+langchain-openai
+qdrant-client
+sentence-transformers
+pypdf
+docling
+openai
+python-dotenv
+pandas
+tqdm
+rich
+
+# Day-3: MCP server (versi yang diuji 9 Des 2026; menarik mcp 2.3.0 sebagai dependensi)
+fastmcp==4.2.7

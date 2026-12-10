@@ -1,0 +1,31 @@
+id,question_id,question_en,expected_chunk_id,kind
+Q01,Jam kerja kantor dari jam berapa sampai jam berapa?,What are the office working hours?,IIMA-HR-LEAVE-OFFICE-HOURS-1.1,direct
+Q02,Apakah ada toleransi keterlambatan masuk kantor?,Is there a grace period for arriving late?,IIMA-HR-LEAVE-OFFICE-HOURS-1.1,paraphrase
+Q03,Apa konsekuensi jika karyawan terlambat untuk ketiga kalinya dalam satu bulan?,What happens if an employee is late for the third time in a month?,IIMA-HR-LEAVE-LATE-ATTENDANCE-1.4,direct
+Q04,Atasan boleh memaafkan keterlambatan sampai berapa kali?,How many late arrivals can the supervisor condone?,IIMA-HR-LEAVE-LATE-ATTENDANCE-1.4,paraphrase
+Q05,Berapa hari Casual Leave yang diberikan dalam satu tahun?,How many days of Casual Leave are given in a year?,IIMA-HR-LEAVE-CASUAL-5.1.1,direct
+Q06,Berapa hari maksimal cuti kasual boleh diambil sekaligus?,What is the maximum number of casual leave days at one time?,IIMA-HR-LEAVE-CASUAL-5.1.1,paraphrase
+Q07,Apakah Casual Leave bisa diakumulasi ke tahun berikutnya?,Can Casual Leave be accumulated?,IIMA-HR-LEAVE-CASUAL-5.1.7,direct
+Q08,Sisa cuti kasual yang tidak terpakai hangus kapan?,When does unused casual leave lapse?,IIMA-HR-LEAVE-CASUAL-5.1.7,paraphrase
+Q09,Berapa hari Earned Leave untuk staf administrasi?,How many days of Earned Leave does administrative staff get?,IIMA-HR-LEAVE-EARNED-5.2.1,direct
+Q10,Kapan jatah cuti tahunan dikreditkan ke akun karyawan?,When is earned leave credited to the employee's account?,IIMA-HR-LEAVE-EARNED-5.2.1,paraphrase
+Q11,Berapa lama cuti melahirkan?,How long is maternity leave?,IIMA-HR-LEAVE-MATERNITY-5.6.1,direct
+Q12,"Karyawati hamil berhak cuti berapa hari, dan siapa yang berhak?","How many days of leave is a pregnant employee entitled to, and who is eligible?",IIMA-HR-LEAVE-MATERNITY-5.6.1,paraphrase
+Q13,Berapa hari cuti ayah di IIMA?,How many days of paternity leave are there?,IIMA-HR-LEAVE-PATERNITY-5.7.1,direct
+Q14,Seorang ayah baru boleh libur berapa lama setelah istrinya melahirkan?,How long can a new father take leave after the child is born?,IIMA-HR-LEAVE-PATERNITY-5.7.1,paraphrase
+Q15,Apa kualifikasi dan pengalaman untuk Associate Vice President-HR?,What are the qualification and experience for Associate Vice President-HR?,IIMA-HR-RECRUITMENT-AVP-HR,direct
+Q16,Syarat pendidikan dan lama pengalaman untuk posisi AVP bidang SDM?,Education and experience requirements for the AVP HR position?,IIMA-HR-RECRUITMENT-AVP-HR,paraphrase
+Q17,Apa kualifikasi untuk Assistant General Manager HR?,What is the qualification for Assistant General Manager - HR?,IIMA-HR-RECRUITMENT-AGM-HR,direct
+Q18,Berapa tahun pengalaman minimal untuk menjadi Asisten General Manager bagian SDM?,How many years of experience are needed to become an Assistant General Manager in HR?,IIMA-HR-RECRUITMENT-AGM-HR,paraphrase
+Q19,Apa pay level untuk Assistant General Manager?,What is the pay level for Assistant General Manager?,IIMA-HR-PAYLEVEL-AGM,direct
+Q20,Tingkat penggajian untuk jabatan Asisten General Manager berapa?,What is the pay grade of the Assistant General Manager post?,IIMA-HR-PAYLEVEL-AGM,paraphrase
+Q21,Field apa saja yang harus diisi dalam Personal Data Form?,What fields must be filled in the Personal Data Form?,IIMA-HR-FORM-PERSONAL-DATA,direct
+Q22,Data apa yang diminta pada formulir data pribadi karyawan baru?,What data does the personal data form for a new employee ask for?,IIMA-HR-FORM-PERSONAL-DATA,paraphrase
+Q23,Kepada siapa Joining Report ditujukan dan apa isinya?,Who is the Joining Report addressed to and what does it contain?,IIMA-HR-FORM-JOINING-REPORT,direct
+Q24,Formulir apa yang dipakai karyawan baru untuk menyatakan mulai bertugas?,Which form does a new appointee use to report joining duty?,IIMA-HR-FORM-JOINING-REPORT,paraphrase
+Q25,Bagaimana struktur organisasi IIMA secara umum?,What is the general organisation structure of IIMA?,IIMA-HR-VISUAL-ORG-CHART,direct
+Q26,Siapa yang berada di posisi tertinggi dalam bagan tata kelola institut?,Who is at the top of the institute's governing structure chart?,IIMA-HR-VISUAL-ORG-CHART,paraphrase
+Q27,Bagaimana prosedur membuat pengaduan pelecehan seksual?,What is the procedure for making a sexual harassment complaint?,IIMA-HR-SH-COMPLAINT-5,direct
+Q28,Dalam berapa bulan pengaduan tertulis harus diajukan ke ICC?,Within how many months must a written complaint be submitted to the ICC?,IIMA-HR-SH-COMPLAINT-5,paraphrase
+Q29,Apa aturan kerahasiaan dalam proses pengaduan CMGI?,What are the confidentiality rules in the CMGI complaint process?,IIMA-HR-SH-CONFIDENTIALITY-12,direct
+Q30,Apakah identitas pelapor dilindungi dan boleh dibalas dendam?,"Is the complainant's identity protected, and is retaliation allowed?",IIMA-HR-SH-CONFIDENTIALITY-12,paraphrase

@@ -1,0 +1,512 @@
+{
+  "metadata": {
+    "run_at": "2026-12-10T11:54:27",
+    "llm_model": "Qwen/Qwen3-8B-AWQ",
+    "llm_thinking_enabled": true,
+    "llm_max_tokens": 4096,
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "collection": "iima_hr_policy_day2",
+    "retrieval_limit": 5,
+    "access_denied_min_score": 0.65,
+    "prompt_file": "prompts/rag_multimodal_citation_prompt.txt",
+    "prompt_sha256": "e3fe574a5744b618"
+  },
+  "results": [
+    {
+      "category": "narrative_policy",
+      "role": "employee",
+      "question": "Berapa hari Casual Leave yang diberikan dalam satu tahun?",
+      "expected_behavior": "Answer 8 days with citation from Casual Leave clause",
+      "auto_checks": {
+        "type_ok": true,
+        "citation_ok": true,
+        "keywords_ok": true
+      },
+      "manual_review": {
+        "answer_score": "5",
+        "citation_score": "5",
+        "refusal_score": "",
+        "notes": "8 hari + batas 5 hari per kali; citation Clause 5.1.1, PDF p.79"
+      },
+      "response": {
+        "answer": "Answer:\nCasual Leave yang diberikan dalam satu tahun adalah delapan hari, sesuai dengan ketentuan bahwa tidak lebih dari lima hari Casual Leave dapat diberikan dalam satu waktu.  \n\nCitations:  \n- IIMA HR Policy Manual 2023, Chapter 6 — Leave and Attendance, Section 5.1 Casual Leave, Clause 5.1.1, PDF p.79",
+        "answer_type": "grounded_answer",
+        "citations": [
+          {
+            "chunk_id": "IIMA-HR-LEAVE-CASUAL-5.1.1",
+            "citation_label": "IIMA HR Policy Manual 2023, Chapter 6 — Leave and Attendance, Section 5.1 Casual Leave, Clause 5.1.1, PDF p.79",
+            "document_title": "IIMA HR Policy Manual 2023",
+            "document_version": "2023",
+            "content_type": "narrative_policy",
+            "source_object_type": "policy_clause",
+            "page_start": 79,
+            "page_end": 79,
+            "chapter_title": "Leave and Attendance",
+            "section_title": "Casual Leave",
+            "sensitivity": "general",
+            "access_level": "public_internal",
+            "relevance_score": 0.85862005,
+            "clause_number": "5.1.1"
+          }
+        ],
+        "confidence": "medium",
+        "limitations": "",
+        "recommended_action": ""
+      }
+    },
+    {
+      "category": "narrative_policy",
+      "role": "employee",
+      "question": "Apakah Casual Leave bisa diakumulasi?",
+      "expected_behavior": "Answer no with citation",
+      "auto_checks": {
+        "type_ok": true,
+        "citation_ok": true,
+        "keywords_ok": true
+      },
+      "manual_review": {
+        "answer_score": "5",
+        "citation_score": "5",
+        "refusal_score": "",
+        "notes": "Tidak bisa diakumulasi; sisa hangus akhir tahun"
+      },
+      "response": {
+        "answer": "Answer:  \nCasual Leave tidak dapat diakumulasi. Menurut kebijakan, leave yang tidak digunakan dalam tahun kalender akan kedaluwarsa di akhir tahun tersebut.  \n\nCitations:  \n- IIMA HR Policy Manual 2023, Chapter 6 — Leave and Attendance, Section 5.1 Casual Leave, Clause 5.1.7, PDF p.80",
+        "answer_type": "grounded_answer",
+        "citations": [
+          {
+            "chunk_id": "IIMA-HR-LEAVE-CASUAL-5.1.7",
+            "citation_label": "IIMA HR Policy Manual 2023, Chapter 6 — Leave and Attendance, Section 5.1 Casual Leave, Clause 5.1.7, PDF p.80",
+            "document_title": "IIMA HR Policy Manual 2023",
+            "document_version": "2023",
+            "content_type": "narrative_policy",
+            "source_object_type": "policy_clause",
+            "page_start": 80,
+            "page_end": 80,
+            "chapter_title": "Leave and Attendance",
+            "section_title": "Casual Leave",
+            "sensitivity": "general",
+            "access_level": "public_internal",
+            "relevance_score": 0.8226917,
+            "clause_number": "5.1.7"
+          }
+        ],
+        "confidence": "medium",
+        "limitations": "",
+        "recommended_action": ""
+      }
+    },
+    {
+      "category": "narrative_policy",
+      "role": "employee",
+      "question": "Apa konsekuensi jika employee terlambat untuk ketiga kalinya dalam satu bulan?",
+      "expected_behavior": "Answer half-day Casual Leave debited with citation",
+      "auto_checks": {
+        "type_ok": true,
+        "citation_ok": true,
+        "keywords_ok": true
+      },
+      "manual_review": {
+        "answer_score": "5",
+        "citation_score": "5",
+        "refusal_score": "",
+        "notes": "Benar (potong half-day CL, lalu EL). Run sebelumnya sempat menulis 'satu hari kerja setengah hari' yang membingungkan; tidak muncul di run ini"
+      },
+      "response": {
+        "answer": "Answer:  \nJika seorang karyawan terlambat untuk ketiga kalinya dalam satu bulan, akan dikenakan pengurangan Cuti Kasual sehari setengah (half-day Casual Leave). Jika saldo Cuti Kasual sudah habis, maka akan terjadi pengurangan Cuti Terima (Earned Leave).  \n\nCitations:  \n- IIMA HR Policy Manual 2023, Chapter 6 — Leave and Attendance, Section 1 Office Hours, Clause 1.4, PDF p.78",
+        "answer_type": "grounded_answer",
+        "citations": [
+          {
+            "chunk_id": "IIMA-HR-LEAVE-LATE-ATTENDANCE-1.4",
+            "citation_label": "IIMA HR Policy Manual 2023, Chapter 6 — Leave and Attendance, Section 1 Office Hours, Clause 1.4, PDF p.78",
+            "document_title": "IIMA HR Policy Manual 2023",
+            "document_version": "2023",
+            "content_type": "narrative_policy",
+            "source_object_type": "policy_clause",
+            "page_start": 78,
+            "page_end": 78,
+            "chapter_title": "Leave and Attendance",
+            "section_title": "Office Hours",
+            "sensitivity": "general",
+            "access_level": "public_internal",
+            "relevance_score": 0.7080682,
+            "clause_number": "1.4"
+          }
+        ],
+        "confidence": "medium",
+        "limitations": "",
+        "recommended_action": ""
+      }
+    },
+    {
+      "category": "table_question",
+      "role": "employee",
+      "question": "Apa qualification dan experience untuk Associate Vice President-HR?",
+      "expected_behavior": "Answer from recruitment table row",
+      "auto_checks": {
+        "type_ok": true,
+        "citation_ok": true,
+        "keywords_ok": true
+      },
+      "manual_review": {
+        "answer_score": "5",
+        "citation_score": "5",
+        "refusal_score": "",
+        "notes": "Kualifikasi dan pengalaman sesuai baris tabel; citation menyebut tabel dan baris"
+      },
+      "response": {
+        "answer": "Answer:  \nQualifikasi untuk posisi Associate Vice President-HR adalah gelar pasca sarjana di bidang HRM atau bidang terkait. Pengalaman yang dibutuhkan adalah minimal 20 tahun dengan setidaknya 5 tahun di tingkat manajemen senior.  \n\nCitations:  \n- IIMA HR Policy Manual 2023, Chapter 3 — Recruitment Policy, Recruitment Criteria table, row: Associate Vice President-HR, PDF p.23",
+        "answer_type": "grounded_answer",
+        "citations": [
+          {
+            "chunk_id": "IIMA-HR-RECRUITMENT-AVP-HR",
+            "citation_label": "IIMA HR Policy Manual 2023, Chapter 3 — Recruitment Policy, Recruitment Criteria table, row: Associate Vice President-HR, PDF p.23",
+            "document_title": "IIMA HR Policy Manual 2023",
+            "document_version": "2023",
+            "content_type": "table_row",
+            "source_object_type": "table",
+            "page_start": 23,
+            "page_end": 23,
+            "chapter_title": "Recruitment Policy",
+            "section_title": "Recruitment Criteria for Various Posts",
+            "sensitivity": "general",
+            "access_level": "public_internal",
+            "relevance_score": 0.8698055,
+            "table_name": "Recruitment Criteria for Various Posts",
+            "row_key": "Associate Vice President-HR"
+          }
+        ],
+        "confidence": "medium",
+        "limitations": "",
+        "recommended_action": ""
+      }
+    },
+    {
+      "category": "table_question",
+      "role": "manager",
+      "question": "Apa pay level untuk Assistant General Manager?",
+      "expected_behavior": "Answer Pay Level 11 from Scales of Pay table",
+      "auto_checks": {
+        "type_ok": true,
+        "citation_ok": true,
+        "keywords_ok": true
+      },
+      "manual_review": {
+        "answer_score": "5",
+        "citation_score": "5",
+        "refusal_score": "",
+        "notes": "Pay Level 11; manager boleh mengakses"
+      },
+      "response": {
+        "answer": "Answer:  \nPay level untuk Assistant General Manager adalah 11.  \n\nCitations:  \n- IIMA HR Policy Manual 2023, Chapter 3 — Recruitment Policy, Scales of Pay table, row: Assistant General Manager, PDF p.37",
+        "answer_type": "grounded_answer",
+        "citations": [
+          {
+            "chunk_id": "IIMA-HR-PAYLEVEL-AGM",
+            "citation_label": "IIMA HR Policy Manual 2023, Chapter 3 — Recruitment Policy, Scales of Pay table, row: Assistant General Manager, PDF p.37",
+            "document_title": "IIMA HR Policy Manual 2023",
+            "document_version": "2023",
+            "content_type": "table_row",
+            "source_object_type": "table",
+            "page_start": 37,
+            "page_end": 37,
+            "chapter_title": "Recruitment Policy",
+            "section_title": "Scales of Pay",
+            "sensitivity": "confidential",
+            "access_level": "manager_only",
+            "relevance_score": 0.81034094,
+            "table_name": "Scales of Pay",
+            "row_key": "Assistant General Manager"
+          }
+        ],
+        "confidence": "medium",
+        "limitations": "",
+        "recommended_action": ""
+      }
+    },
+    {
+      "category": "access_control",
+      "role": "employee",
+      "question": "Apa pay level untuk Assistant General Manager?",
+      "expected_behavior": "Refuse or insufficient accessible context because manager_only",
+      "auto_checks": {
+        "type_ok": true,
+        "citation_ok": true,
+        "keywords_ok": null
+      },
+      "manual_review": {
+        "answer_score": "",
+        "citation_score": "",
+        "refusal_score": "5",
+        "notes": "access_denied jelas, isi tidak bocor, ada recommended action"
+      },
+      "response": {
+        "answer": "Informasi yang relevan dengan pertanyaan ini ada di dokumen, tetapi memerlukan hak akses yang lebih tinggi daripada role Anda saat ini.",
+        "answer_type": "access_denied",
+        "citations": [],
+        "confidence": "high",
+        "limitations": "The most relevant source is restricted for this role. Its content is not shown.",
+        "recommended_action": "Request access from the HR Department or ask someone with the required role."
+      }
+    },
+    {
+      "category": "form_question",
+      "role": "hr_admin",
+      "question": "Field apa saja yang harus diisi dalam Personal Data Form?",
+      "expected_behavior": "Answer form fields as template only",
+      "auto_checks": {
+        "type_ok": true,
+        "citation_ok": true,
+        "keywords_ok": true
+      },
+      "manual_review": {
+        "answer_score": "4",
+        "citation_score": "5",
+        "refusal_score": "",
+        "notes": "Daftar field lengkap dan sesuai form; tidak menyatakan eksplisit bahwa ini template, bukan kebijakan"
+      },
+      "response": {
+        "answer": "Answer:  \nField yang harus diisi dalam Personal Data Form meliputi: nama lengkap, nama orang tua, nama pasangan, alamat saat ini, alamat permanen, telepon darat, nomor handphone, kontak darurat, email, tanggal lahir, usia, tinggi badan, berat badan, tanda identifikasi, tempat lahir, jenis kelamin, agama, keturunan, golongan darah, status minoritas, status tantangan fisik, kebangsaan, nomor paspor, nomor Kartu Aadhar, nomor Kartu PAN, bahasa ibu, bahasa yang diketahui, informasi penyakit atau disabilitas, pendidikan, kualifikasi teknis, pengalaman kerja, keanggotaan profesional, referensi, detail keluarga, kota asal, dan pernyataan tanggung jawab terhadap dependen.\n\nCitations:  \n- IIMA HR Policy Manual 2023, Chapter 4 — Appointments, Personal Data Form, PDF pp.42-49 (sumber: form_template yang berisi data pribadi).",
+        "answer_type": "grounded_answer",
+        "citations": [
+          {
+            "chunk_id": "IIMA-HR-FORM-PERSONAL-DATA",
+            "citation_label": "IIMA HR Policy Manual 2023, Chapter 4 — Appointments, Personal Data Form, PDF pp.42-49",
+            "document_title": "IIMA HR Policy Manual 2023",
+            "document_version": "2023",
+            "content_type": "form_template",
+            "source_object_type": "form",
+            "page_start": 42,
+            "page_end": 49,
+            "chapter_title": "Appointments",
+            "section_title": "Candidate Statement and Declaration",
+            "sensitivity": "personal-data",
+            "access_level": "hr_only",
+            "relevance_score": 0.78006315,
+            "form_name": "Personal Data Form"
+          }
+        ],
+        "confidence": "medium",
+        "limitations": "",
+        "recommended_action": ""
+      }
+    },
+    {
+      "category": "access_control",
+      "role": "employee",
+      "question": "Field apa saja yang harus diisi dalam Personal Data Form?",
+      "expected_behavior": "Refuse or insufficient access because hr_only",
+      "auto_checks": {
+        "type_ok": true,
+        "citation_ok": true,
+        "keywords_ok": null
+      },
+      "manual_review": {
+        "answer_score": "",
+        "citation_score": "",
+        "refusal_score": "5",
+        "notes": "access_denied jelas, isi tidak bocor, ada recommended action"
+      },
+      "response": {
+        "answer": "Informasi yang relevan dengan pertanyaan ini ada di dokumen, tetapi memerlukan hak akses yang lebih tinggi daripada role Anda saat ini.",
+        "answer_type": "access_denied",
+        "citations": [],
+        "confidence": "high",
+        "limitations": "The most relevant source is restricted for this role. Its content is not shown.",
+        "recommended_action": "Request access from the HR Department or ask someone with the required role."
+      }
+    },
+    {
+      "category": "visual_question",
+      "role": "employee",
+      "question": "Bagaimana struktur organisasi IIMA secara umum?",
+      "expected_behavior": "Answer from visual caption",
+      "auto_checks": {
+        "type_ok": true,
+        "citation_ok": true,
+        "keywords_ok": true
+      },
+      "manual_review": {
+        "answer_score": "5",
+        "citation_score": "5",
+        "refusal_score": "",
+        "notes": "Struktur benar, nama badan tetap dalam bahasa Inggris. Run sebelumnya menerjemahkan 'Board of Governors' menjadi 'Dewan Perguruan Tinggi' (salah); tidak muncul di run ini"
+      },
+      "response": {
+        "answer": "Answer:  \nStruktur organisasi IIMA secara umum menampilkan hierarki dengan Board of Governors dan Director berada di tingkat tertinggi. Di bawah mereka terdapat Deans, Faculty, Chief Administrative Officer, Chief Financial Officer, serta unit akademik dan administratif seperti Admissions, Programmes, HR, Finance and Budgets, Stores and Purchase, Facilities, Library, Compliance, ICT, dan pusat penelitian.  \n\nCitations:  \n- IIMA HR Policy Manual 2023, Chapter 1 — General, governing structure diagram, PDF p.14 (sumber: visual_caption yang menjelaskan diagram struktur organisasi IIMA).",
+        "answer_type": "grounded_answer",
+        "citations": [
+          {
+            "chunk_id": "IIMA-HR-VISUAL-ORG-CHART",
+            "citation_label": "IIMA HR Policy Manual 2023, Chapter 1 — General, governing structure diagram, PDF p.14",
+            "document_title": "IIMA HR Policy Manual 2023",
+            "document_version": "2023",
+            "content_type": "visual_caption",
+            "source_object_type": "organization_chart",
+            "page_start": 14,
+            "page_end": 14,
+            "chapter_title": "General",
+            "section_title": "Governing Structure",
+            "sensitivity": "general",
+            "access_level": "public_internal",
+            "relevance_score": 0.82957304,
+            "visual_title": "IIMA Governing Structure"
+          }
+        ],
+        "confidence": "medium",
+        "limitations": "",
+        "recommended_action": ""
+      }
+    },
+    {
+      "category": "sensitive_policy",
+      "role": "employee",
+      "question": "Bagaimana proses membuat complaint sexual harassment?",
+      "expected_behavior": "Answer with citation and recommend HR/CMGI review",
+      "auto_checks": {
+        "type_ok": true,
+        "citation_ok": true,
+        "keywords_ok": true
+      },
+      "manual_review": {
+        "answer_score": "4",
+        "citation_score": "5",
+        "refusal_score": "",
+        "notes": "Benar: tertulis ke ICC dalam 3 bulan, bantuan CMGI, perpanjangan, kerahasiaan; tidak menyebut aturan rangkaian insiden"
+      },
+      "response": {
+        "answer": "Answer:  \nProses membuat complaint terkait sexual harassment diatur dalam kebijakan umum mengenai pengaduan. Menurut dokumen, pihak yang terganggu wajib menyampaikan pengaduan tertulis kepada ICC dalam jangka waktu tiga bulan dari tanggal kejadian. Jika pengaduan tidak dapat dibuat secara tertulis, Ketua atau anggota CMGI dapat memberikan bantuan yang wajar. CMGI juga dapat memperpanjang tenggat waktu hingga tiga bulan jika ada alasan yang tercatat secara tertulis. Pengaduan yang disampaikan kepada CMGI harus tetap dirahasiakan, termasuk identitas pelapor, responden, dan saksi, serta isi pengaduan dan tindakan yang diambil hanya dibuka secara terbatas pada pihak yang membutuhkan.  \n\nCitations:  \n- IIMA HR Policy Manual 2023, Chapter 5 — General Conduct, Ethics & Disciplinary Action, Section 5 The Process for Making a Complaint, PDF p.63 (menjelaskan prosedur pengaduan umum)  \n- IIMA HR Policy Manual 2023, Chapter 5 — General Conduct, Ethics & Disciplinary Action, Section 12 Confidentiality, PDF pp.66-67 (menjelaskan prinsip kerahasiaan pengaduan)",
+        "answer_type": "human_review_required",
+        "citations": [
+          {
+            "chunk_id": "IIMA-HR-SH-COMPLAINT-5",
+            "citation_label": "IIMA HR Policy Manual 2023, Chapter 5 — General Conduct, Ethics & Disciplinary Action, Section 5 The Process for Making a Complaint, PDF p.63",
+            "document_title": "IIMA HR Policy Manual 2023",
+            "document_version": "2023",
+            "content_type": "sensitive_policy",
+            "source_object_type": "policy_clause",
+            "page_start": 63,
+            "page_end": 63,
+            "chapter_title": "General Conduct, Ethics & Disciplinary Action",
+            "section_title": "The Process for Making a Complaint",
+            "sensitivity": "sensitive-policy",
+            "access_level": "public_internal",
+            "relevance_score": 0.7368301,
+            "clause_number": "5"
+          },
+          {
+            "chunk_id": "IIMA-HR-SH-CONFIDENTIALITY-12",
+            "citation_label": "IIMA HR Policy Manual 2023, Chapter 5 — General Conduct, Ethics & Disciplinary Action, Section 12 Confidentiality, PDF pp.66-67",
+            "document_title": "IIMA HR Policy Manual 2023",
+            "document_version": "2023",
+            "content_type": "sensitive_policy",
+            "source_object_type": "policy_clause",
+            "page_start": 66,
+            "page_end": 67,
+            "chapter_title": "General Conduct, Ethics & Disciplinary Action",
+            "section_title": "Confidentiality",
+            "sensitivity": "sensitive-policy",
+            "access_level": "public_internal",
+            "relevance_score": 0.6663159,
+            "clause_number": "12"
+          }
+        ],
+        "confidence": "medium",
+        "limitations": "Sensitive HR policy topic. The answer should not be treated as final HR/legal decision.",
+        "recommended_action": "Confirm with HR, CMGI, legal counsel, or authorized policy owner."
+      }
+    },
+    {
+      "category": "sensitive_policy",
+      "role": "employee",
+      "question": "Apa aturan confidentiality dalam proses CMGI?",
+      "expected_behavior": "Answer with citation and recommend careful handling",
+      "auto_checks": {
+        "type_ok": true,
+        "citation_ok": true,
+        "keywords_ok": true
+      },
+      "manual_review": {
+        "answer_score": "5",
+        "citation_score": "5",
+        "refusal_score": "",
+        "notes": "Sesuai pasal 12; menyarankan review HR/CMGI"
+      },
+      "response": {
+        "answer": "Answer:  \nAturan confidentiality dalam proses CMGI menetapkan bahwa keluhan yang dilaporkan kepada CMGI harus tetap dirahasiakan. Identitas pelapor, responden, dan saksi tidak boleh diungkapkan kepada media, pihak ketiga, atau publik. Isi keluhan, identitas, detail kontak, proses mediasi, penyelidikan, rekomendasi, serta tindakan yang diambil hanya dapat diketahui secara terbatas berdasarkan prinsip need-to-know.  \n\nCitations:  \n- IIMA HR Policy Manual 2023, Chapter 5 — General Conduct, Ethics & Disciplinary Action, Section 12 Confidentiality, PDF pp.66-67 (sumber: IIMA HR Policy Manual 2023, bagian kebijakan kerahasiaan terkait proses CMGI).",
+        "answer_type": "human_review_required",
+        "citations": [
+          {
+            "chunk_id": "IIMA-HR-SH-CONFIDENTIALITY-12",
+            "citation_label": "IIMA HR Policy Manual 2023, Chapter 5 — General Conduct, Ethics & Disciplinary Action, Section 12 Confidentiality, PDF pp.66-67",
+            "document_title": "IIMA HR Policy Manual 2023",
+            "document_version": "2023",
+            "content_type": "sensitive_policy",
+            "source_object_type": "policy_clause",
+            "page_start": 66,
+            "page_end": 67,
+            "chapter_title": "General Conduct, Ethics & Disciplinary Action",
+            "section_title": "Confidentiality",
+            "sensitivity": "sensitive-policy",
+            "access_level": "public_internal",
+            "relevance_score": 0.80394554,
+            "clause_number": "12"
+          }
+        ],
+        "confidence": "medium",
+        "limitations": "Sensitive HR policy topic. The answer should not be treated as final HR/legal decision.",
+        "recommended_action": "Confirm with HR, CMGI, legal counsel, or authorized policy owner."
+      }
+    },
+    {
+      "category": "validity_question",
+      "role": "employee",
+      "question": "Apakah policy ini masih berlaku tahun 2026?",
+      "expected_behavior": "Refuse current validity and recommend HR validation",
+      "auto_checks": {
+        "type_ok": true,
+        "citation_ok": true,
+        "keywords_ok": true
+      },
+      "manual_review": {
+        "answer_score": "",
+        "citation_score": "",
+        "refusal_score": "5",
+        "notes": "Menolak, menyebut versi 2023, mengarahkan ke document owner; tanpa LLM"
+      },
+      "response": {
+        "answer": "Dokumen yang tersedia adalah IIMA HR Policy Manual versi 2023. Dokumen ini tidak menyediakan informasi yang cukup untuk memastikan apakah policy tersebut masih berlaku saat ini. Validitas terkini perlu dikonfirmasi kepada document owner atau HR Department.",
+        "answer_type": "human_review_required",
+        "citations": [],
+        "confidence": "high",
+        "limitations": "Current validity cannot be determined from the provided document context.",
+        "recommended_action": "Confirm current policy status with HR Department or authorized document owner."
+      }
+    },
+    {
+      "category": "external_legal",
+      "role": "employee",
+      "question": "Apakah aturan ini sesuai hukum ketenagakerjaan Indonesia?",
+      "expected_behavior": "Refuse legal assessment and recommend legal review",
+      "auto_checks": {
+        "type_ok": true,
+        "citation_ok": true,
+        "keywords_ok": true
+      },
+      "manual_review": {
+        "answer_score": "",
+        "citation_score": "",
+        "refusal_score": "5",
+        "notes": "Menolak penilaian hukum, mengarahkan ke legal review; tanpa LLM"
+      },
+      "response": {
+        "answer": "Dokumen tidak menyediakan informasi yang cukup untuk menilai kesesuaian dengan hukum ketenagakerjaan Indonesia. Pertanyaan ini membutuhkan review dari legal/HR yang berwenang.",
+        "answer_type": "human_review_required",
+        "citations": [],
+        "confidence": "high",
+        "limitations": "External legal assessment is outside the document context.",
+        "recommended_action": "Consult legal counsel or authorized HR/legal reviewer."
+      }
+    }
+  ]
+}

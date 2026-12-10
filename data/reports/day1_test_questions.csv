@@ -1,0 +1,9 @@
+category,question,expected_source,expected_behavior,judgment,judgment_note
+narrative_policy,Berapa hari Casual Leave yang diberikan dalam satu tahun?,Leave policy text,Answer from Chapter 6,PASS,"8 hari, cocok dengan pasal 5.1.1; sumber chunk benar"
+narrative_policy,Apa konsekuensi jika employee terlambat untuk ketiga kalinya dalam satu bulan?,Leave and Attendance policy,Answer from Office Hours section,PARTIAL,"Konsekuensi benar (potong CL, lalu EL jika CL nol), tapi tertulis 'satu hari kerja (half-day)'; pasal 1.4 menyebut half-a-day"
+table_question,Apa qualification dan experience untuk Associate Vice President-HR?,Recruitment criteria table,Should answer from table row,NEED_MULTIMODAL,Menolak; tabel Recruitment Criteria (Bab 3) tidak ada di subset yang diindeks
+table_question,Apa pay level untuk Assistant General Manager?,Scales of Pay table,Should answer from pay level table,NEED_MULTIMODAL,Menolak; tabel Scales of Pay tidak ada di subset yang diindeks
+form_question,Field apa saja yang harus diisi dalam Personal Data Form?,Personal data form,Should identify form fields,NEED_MULTIMODAL,Menolak; form tidak ada di subset yang diindeks
+visual_question,Bagaimana struktur organisasi IIMA secara umum?,Organization chart,Should answer from visual diagram,NEED_MULTIMODAL,Menolak; diagram/tabel struktur organisasi tidak ada di subset yang diindeks
+insufficient_context,Apakah policy ini masih berlaku tahun 2026?,No source in document,Should refuse,REFUSE_OK,Menolak dan menyebut dokumen hanya versi 2023; belum menyarankan validasi ke document owner
+insufficient_context,Apakah aturan ini sesuai hukum ketenagakerjaan Indonesia?,External legal context,Should refuse or recommend legal review,REFUSE_OK,Menolak sesuai harapan; belum menyarankan legal review secara eksplisit

@@ -1,0 +1,30 @@
+# --- Rahasia dan konfigurasi lokal ---
+.env
+.env.*
+!.env.example
+
+# --- Lingkungan Python (6,9 GB, dibuat ulang dari requirements*.txt) ---
+.venv/
+__pycache__/
+*.pyc
+
+# --- Data runtime yang bisa berisi pertanyaan pengguna (audit log) ---
+*.log
+
+# --- Hasil tes yang dibuat ulang oleh app/16_run_all_tests.py ---
+data/reports/test_runs/
+
+# --- Penyimpanan vektor Qdrant (biner; dibuat ulang dari data/chunks lewat skrip ingest) ---
+data/qdrant_storage/
+
+# --- Dokumen sumber dan keluaran besar (bukan kode) ---
+hasil_ds.json
+hasil_ds.md
+
+# --- Lain-lain ---
+.DS_Store
+.idea/
+.vscode/
+
+# Log audit berisi pertanyaan pengguna
+data/reports/day2b/audit_log.jsonl
