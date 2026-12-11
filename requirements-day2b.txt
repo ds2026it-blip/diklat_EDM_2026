@@ -6,3 +6,4 @@ langgraph==1.2.25
 pydantic-settings==2.16.4
 requests==2.34.2
 textual==8.2.8
+pywebview[qt]==6.2.1

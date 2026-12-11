@@ -300,3 +300,24 @@ Salinan sebelum perubahan: berkas cadangan di folder scratchpad (`rag_engine_day
 - Ringkasan terhitung untuk tabel besar lebih andal daripada berharap LLM membaca ratusan angka mentah.
 
 **Belum dikerjakan / keterbatasan.** Tabel Recruitment Criteria (hal. 23-37) masih teks mentah per baris; regresi penuh `16_run_all_tests.py` belum dijalankan; penandaan tetap heuristik, bukan keputusan HR; layanan agen perlu di-restart oleh pengguna; server MCP masih berperan `hr_admin` (kembalikan ke `employee` setelah demo).
+
+## 10. UI web + pembungkus desktop (PyWebView)
+
+**Permintaan.** "Pimp up the UI": apakah Electron atau alternatif lain? Pilihan pengguna setelah ditanya: *web UI + pembungkus PyWebView/Tauri*, kedua konsol (Q&A dan reviewer) sebagai dua halaman.
+
+**Mengapa bukan Electron.** Kemampuannya sama dengan halaman web, tetapi menambah Node + runtime ~150 MB dan packaging sendiri. Lebih masuk akal: tulis UI sebagai halaman web biasa (jalan di browser mana pun), lalu bungkus tipis bila ingin jendela desktop. PyWebView dipilih karena memakai Python yang sudah ada.
+
+**Arsitektur.** Tidak ada server baru: layanan FastAPI (`app/day4_agent_service.py`) memasang `StaticFiles` di `/ui` (dipasang paling akhir agar tidak menimpa rute API) dan `/` mengalihkan ke `/ui/chat.html`. Karena satu origin, halaman memanggil `/chat`, `/info`, `/hitl/*` tanpa CORS.
+
+**Berkas** (`app/web/`):
+- `ui.css`: token desain (tema gelap, aksen teal untuk tanya-jawab, amber untuk HITL), komponen bersama; tanpa font/CDN eksternal sehingga jalan offline.
+- `ui.js`: renderer markdown mini yang aman (escape HTML dulu; heading, daftar, tabel, kode, tebal/miring) dan pengubah sitasi `(IIMA HR Policy Manual ... PDF p.N)` menjadi chip.
+- `chat.html` (Konsol I): sidebar dengan contoh pertanyaan dan status peran/mode HITL; balasan `/chat` diurai (`_[tipe] langkah: a → b_`) menjadi lencana jenis jawaban dan rantai langkah (`hitl_gate` disorot); indikator mengetik; banner hitung mundur saat pertanyaan tertahan di gerbang (polling `/hitl/pending` untuk chat_id sendiri); Enter kirim, Shift+Enter baris baru.
+- `reviewer.html` (Konsol II): antrean di kiri dengan bar waktu, detail di kanan (pertanyaan besar, alasan, cincin hitung mundur yang merah di bawah 30 dtk, argumen tool sebagai JSON, catatan opsional), tombol Setujui/Tolak plus pintasan `Y`/`N`, bel (WebAudio) dan judul tab `(n)` untuk permintaan baru, riwayat keputusan, nama reviewer tersimpan di localStorage.
+- `app/desktop.py`: `chat | reviewer | both` membuka jendela PyWebView (Qt). Di Linux, Qt >= 6.5 butuh `libxcb-cursor0`; tanpanya proses abort (core dump). Karena itu dicek lebih dulu lewat `ldconfig -p`, dan jika tidak ada skrip membuka browser dengan pesan petunjuk. `requirements-day2b.txt` ditambah `pywebview[qt]==6.2.1`.
+
+**Verifikasi.** Layanan uji di port 8092 (bukan 8091 milik pengguna). Pertanyaan sensitif "berapa pay level tertinggi?" lewat `/chat` masuk antrean; screenshot Firefox headless Konsol II menunjukkan antrean, detail, JSON argumen, dan hitung mundur; disetujui lewat API dan jawaban benar (Level 18, 250.000, sitasi PDF pp.37-39), sekaligus membuktikan petunjuk pemecahan kueri aktif (kueri agen kini `pay matrix levels scales of pay`). Tampilan Konsol I diperiksa dari screenshot dengan balasan nyata. Jendela PyWebView belum diuji karena `libxcb-cursor0` belum terpasang (butuh sudo).
+
+**Temuan kecil saat uji.** Argumen tool dari `/hitl/pending` berupa string JSON, bukan objek, sehingga harus di-`JSON.parse` sebelum diformat. Screenshot headless diambil sebelum animasi masuk selesai (elemen tampak kosong); itu artefak pengujian, bukan bug.
+
+**Belum diuji.** Bunyi bel dan notifikasi di browser sungguhan, tampilan layar sempit, jendela desktop.

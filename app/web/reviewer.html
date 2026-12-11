@@ -1,0 +1,62 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IIMA · Gerbang HITL</title><link rel="stylesheet" href="ui.css"></head>
+<body><div class="rv">
+<div class="top"><div class="brand"><div class="logo" style="background:linear-gradient(135deg,var(--amber),#fb923c);box-shadow:0 0 24px #fbbf2440">II</div>
+  <div><b>Gerbang HITL</b><small>Konsol II · Reviewer</small></div></div>
+  <div style="display:flex;gap:10px;align-items:center"><span class="pill"><span class="dot" id="dot"></span><span id="conn">menghubungkan…</span></span>
+  <span class="pill" id="cnt">0 menunggu</span>
+  <label class="pill">Reviewer <input id="who" style="background:transparent;border:0;color:var(--text);width:110px;outline:0;font:inherit"></label>
+  <button class="btn" id="snd" title="Bunyi saat ada permintaan baru">🔔</button></div></div>
+<div class="queue" id="queue"></div>
+<div class="detail" id="detail"></div>
+<div class="hist"><table><thead><tr><th>Waktu</th><th>Pertanyaan</th><th>Alasan</th><th>Keputusan</th><th>Reviewer</th><th>Catatan</th></tr></thead><tbody id="hist"></tbody></table></div>
+</div>
+<script src="ui.js"></script>
+<script>
+const $ = s => document.querySelector(s), TOTAL = 240;
+let items = [], sel = null, seen = new Set(), sound = localStorage.sound !== '0', busy = false;
+$('#who').value = localStorage.reviewer || 'reviewer'; $('#who').onchange = e => localStorage.reviewer = e.target.value;
+const bell = () => $('#snd').style.opacity = sound ? 1 : .4; bell();
+$('#snd').onclick = () => { sound = !sound; localStorage.sound = sound ? '1' : '0'; bell(); };
+function beep(){ if(!sound) return; try{ const a=new AudioContext(), o=a.createOscillator(), g=a.createGain(); o.connect(g); g.connect(a.destination);
+  o.frequency.value=880; g.gain.setValueAtTime(.12,a.currentTime); g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.5); o.start(); o.stop(a.currentTime+.5);}catch(e){} }
+function drawQueue(){
+  $('#cnt').textContent = items.length + ' menunggu'; document.title = (items.length ? `(${items.length}) ` : '') + 'IIMA · Gerbang HITL';
+  $('#queue').innerHTML = items.length ? items.map(e => `<div class="qi ${e.id===sel?'sel':''}" data-id="${e.id}"><div class="q">${esc(e.question)}</div>
+    <div class="row2"><span>${esc(e.reason)}</span><span class="mono">${fmtSec(e.remaining)}</span></div><div class="tbar" style="width:${Math.min(100,e.remaining/TOTAL*100)}%"></div></div>`).join('')
+    : `<div class="idle" style="height:200px"><div>Tidak ada permintaan.<br><small>Antrean kosong.</small></div></div>`;
+  document.querySelectorAll('.qi').forEach(n => n.onclick = () => { sel = n.dataset.id; drawQueue(); drawDetail(true); });
+}
+function drawDetail(force){
+  const e = items.find(x => x.id === sel);
+  if(!e){ $('#detail').innerHTML = `<div class="idle"><div><div class="logo">✓</div><h2 style="color:var(--text);margin:0 0 6px">Siaga</h2>Permintaan HITL akan muncul di sini.<br>Pilih lalu tekan <span class="kbd">Y</span> setujui · <span class="kbd">N</span> tolak</div></div>`; return; }
+  const p = Math.min(100, e.remaining / TOTAL * 100), cls = e.remaining < 30 ? 'low' : '';
+  if(!force && document.getElementById('ring')){ const r=$('#ring'); r.style.setProperty('--p',p); r.className='ring '+cls; r.firstChild.textContent=fmtSec(e.remaining); return; }
+  const calls = (e.tool_calls||[]).map(c => `<b>${esc(c.name)}</b>\n${esc(JSON.stringify(typeof c.arguments==='string'?JSON.parse(c.arguments):c.arguments,null,2))}`).join('\n\n');
+  $('#detail').innerHTML = `<div class="dwrap"><div style="display:flex;justify-content:space-between;align-items:center"><span class="risk">⚠ ${esc(e.reason)}</span>
+    <div class="ring ${cls}" id="ring" style="--p:${p}"><span>${fmtSec(e.remaining)}</span></div></div>
+    <div class="bigq">${esc(e.question)}</div>
+    <dl class="kv"><dt>Peran layanan</dt><dd>${esc(e.role)}</dd><dt>Percakapan</dt><dd class="mono">${esc(e.chat_id)}</dd><dt>Diminta</dt><dd>${new Date(e.created_at*1000).toLocaleTimeString()}</dd></dl>
+    <div class="sec" style="margin-bottom:6px">Tool yang akan dipanggil bila disetujui</div><pre class="args">${calls}</pre>
+    <div class="actions"><input class="note" id="note" placeholder="Catatan (opsional)">
+      <button class="btn no" id="no">✕ Tolak <span class="kbd">N</span></button><button class="btn ok" id="ok">✓ Setujui <span class="kbd">Y</span></button></div>
+    <p class="sec">Persetujuan = tinjauan manusia, bukan otorisasi: hak akses tetap ditentukan peran server MCP.</p></div>`;
+  $('#ok').onclick = () => decide(true); $('#no').onclick = () => decide(false);
+}
+async function decide(ok){ if(busy || !sel) return; busy = true; const id = sel;
+  try{ await api(`/hitl/${id}/decision`,{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({approved:ok,reviewer:$('#who').value||'reviewer',note:($('#note')||{}).value||''})}); sel = null; }
+  catch(e){ alert('Gagal: '+e.message); } busy = false; tick(); }
+document.addEventListener('keydown', e => { if(/INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  if(e.key==='y'||e.key==='Y') decide(true); else if(e.key==='n'||e.key==='N') decide(false); });
+function drawHist(h){ $('#hist').innerHTML = h.map(x => `<tr><td class="mono">${new Date(x.decided_at*1000).toLocaleTimeString()}</td><td>${esc(x.question)}</td><td>${esc(x.reason)}</td>
+  <td><span class="badge ${x.timeout?'b-warn':x.approved?'b-ok':'b-bad'}">${x.timeout?'waktu habis':x.approved?'disetujui':'ditolak'}</span></td><td>${esc(x.reviewer)}</td><td>${esc(x.note||'')}</td></tr>`).join('')
+  || `<tr><td colspan="6" class="sec">Belum ada keputusan.</td></tr>`; }
+async function tick(){ try{
+  const [p,h] = await Promise.all([api('/hitl/pending'), api('/hitl/history')]); $('#dot').className='dot ok'; $('#conn').textContent='terhubung';
+  const fresh = p.filter(e => !seen.has(e.id)); fresh.forEach(e => seen.add(e.id)); if(fresh.length) beep();
+  items = p; if(!sel || !items.find(e=>e.id===sel)) sel = items[0] ? items[0].id : null;
+  drawQueue(); drawDetail(fresh.length>0 && !document.getElementById('ring')); drawHist(h);
+  }catch(e){ $('#dot').className='dot bad'; $('#conn').textContent='terputus'; } }
+tick(); setInterval(tick, 1000);
+</script></body></html>

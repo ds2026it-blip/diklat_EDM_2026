@@ -15,7 +15,11 @@ from collections import deque
 from typing import Any, Deque, Dict
 
 import uvicorn
+from pathlib import Path
+
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import RedirectResponse
+from fastapi.staticfiles import StaticFiles
 from fastmcp import Client
 from pydantic import BaseModel
 
@@ -66,6 +70,11 @@ def _public(e: Dict[str, Any]) -> Dict[str, Any]:
     d = {k: v for k, v in e.items() if k != "future"}
     d["remaining"] = max(0.0, e["expires_at"] - time.time())
     return d
+
+
+@app.get("/")
+async def root():
+    return RedirectResponse("/ui/chat.html")
 
 
 @app.get("/info")
@@ -153,6 +162,10 @@ async def chat(body: ChatIn):
         return {"reply": _format(s["task"].result())}
     except Exception as e:  # noqa: BLE001 - tampilkan ke chat, jangan jatuhkan layanan
         return {"reply": f"Agent gagal: {type(e).__name__}: {e}"}
+
+
+# Web UI (Konsol I: /ui/chat.html, Konsol II: /ui/reviewer.html). Dipasang terakhir agar tidak menimpa rute API.
+app.mount("/ui", StaticFiles(directory=Path(__file__).parent / "web", html=True), name="ui")
 
 
 if __name__ == "__main__":

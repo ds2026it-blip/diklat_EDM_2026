@@ -81,6 +81,8 @@ Peran (`employee`, `manager`, `hr_admin`, ...) ditentukan **per proses server MC
 
 Pertanyaan sensitif di Konsol I berstatus "menunggu persetujuan reviewer" sampai diputuskan di Konsol II.
 
+**UI web (alternatif visual untuk kedua konsol).** Layanan agent juga menyajikan dua halaman web dari [app/web/](app/web/): Konsol I di `http://172.17.0.1:8091/ui/chat.html` (markdown, sitasi sebagai chip, lencana jenis jawaban, alur langkah agent, banner hitung mundur saat menunggu HITL) dan Konsol II di `/ui/reviewer.html` (antrean, cincin hitung mundur, argumen tool, tombol Y/N, bunyi bel, riwayat). Tanpa build step dan tanpa CDN. Jendela desktop tanpa browser: `.venv/bin/python app/desktop.py both` (PyWebView + Qt; di Linux butuh `sudo apt install libxcb-cursor0`, bila tidak ada otomatis membuka browser).
+
 Rincian dan jebakan: [integrations/openwebui_notes.md](integrations/openwebui_notes.md) dan bagian 8 di [hari_4_langkah_pengerjaan.md](materi_kursus/langkah_pengerjaan/hari_4_langkah_pengerjaan.md).
 
 ## Pengujian

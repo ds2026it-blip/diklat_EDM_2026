@@ -1,0 +1,68 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IIMA · Tanya-Jawab</title><link rel="stylesheet" href="ui.css"></head>
+<body><div class="app">
+<aside class="side">
+  <div class="brand"><div class="logo">I</div><div><b>IIMA HR Policy</b><small>Konsol I · Tanya-Jawab</small></div></div>
+  <button class="btn primary" id="new">＋ Percakapan baru</button>
+  <div><h4>Coba tanyakan</h4>
+    <button class="ex">Apa syarat cuti melahirkan?</button>
+    <button class="ex">Bagaimana struktur organisasi IIMA?</button>
+    <button class="ex">Berapa pay level tertinggi?</button>
+    <button class="ex">Jelaskan prosedur pengaduan (grievance)</button></div>
+  <div class="sidefoot">
+    <span class="pill"><span class="dot" id="dot"></span><span id="role">menghubungkan…</span></span>
+    <span id="mode"></span>
+    <a href="reviewer.html" target="_blank" style="color:var(--amber);text-decoration:none">Buka Konsol II · Gerbang HITL ↗</a>
+  </div>
+</aside>
+<section class="main">
+  <div class="top"><h1 id="title">Percakapan baru</h1><span class="pill mono" id="cid"></span></div>
+  <div id="stream"><div class="wrap" id="log"></div></div>
+  <div class="banner" id="banner"><span class="spin"></span><span id="bmsg">Menunggu persetujuan reviewer di Konsol II…</span><div class="bar"><b id="bfill" style="width:100%"></b></div><span class="mono" id="bleft"></span></div>
+  <div class="composer"><div class="box"><textarea id="ask" rows="1" placeholder="Tanyakan kebijakan SDM…  (Enter kirim · Shift+Enter baris baru)"></textarea>
+    <button class="btn primary" id="send">Kirim ➤</button></div>
+    <div class="hint">Jawaban hanya dari IIMA HR Policy Manual 2023 · pertanyaan sensitif ditahan gerbang HITL</div></div>
+</section></div>
+<script src="ui.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const TYPE = {access_denied:['b-bad','Akses ditolak'],hitl_rejected:['b-bad','Ditolak reviewer'],human_review_required:['b-warn','Perlu tinjauan manusia'],
+  search_results:['b-ok','Berdasar manual'],llm_answer:['b-ok','Berdasar manual'],no_answer:['b-info','Tidak ada di manual']};
+let chatId, busy = false, poll = null;
+function newChat(){ chatId = Math.random().toString(36).slice(2,14); $('#cid').textContent = chatId; $('#title').textContent = 'Percakapan baru';
+  $('#log').innerHTML = `<div class="empty"><div class="logo" style="margin:auto;width:54px;height:54px;font-size:26px">I</div><h2>Apa yang ingin Anda ketahui?</h2>
+  <div>Tanya apa saja tentang kebijakan SDM IIMA. Setiap jawaban disertai sitasi halaman PDF.</div>
+  <div class="grid">${[...document.querySelectorAll('.side .ex')].map(b=>`<button class="ex" data-q="${esc(b.textContent)}">${esc(b.textContent)}</button>`).join('')}</div></div>`;
+  hookEx(); }
+function hookEx(){ document.querySelectorAll('.ex').forEach(b => b.onclick = () => { $('#ask').value = b.dataset.q || b.textContent; send(); }); }
+function scroll(){ const s=$('#stream'); s.scrollTop = s.scrollHeight; }
+function add(role, html, id){ const e=document.querySelector('.empty'); if(e) e.remove();
+  const d=document.createElement('div'); d.className='row '+role; if(id) d.id=id;
+  d.innerHTML = `<div class="av ${role==='user'?'u':'a'}">${role==='user'?'Q':'AI'}</div><div class="bubble"><div class="who">${role==='user'?'Anda':'Agen kebijakan'}</div>${html}</div>`;
+  $('#log').appendChild(d); scroll(); return d; }
+function parseReply(t){ const m = t.match(/\n+---\n_\[([^\]]*)\] langkah: (.*?)_\s*$/s);
+  return m ? {body:t.slice(0,m.index), type:m[1], steps:m[2].split('→').map(s=>s.trim())} : {body:t, type:null, steps:[]}; }
+function render(t, secs){ const p = parseReply(t); const [cls,label] = TYPE[p.type] || ['b-info', p.type||'jawaban'];
+  const steps = p.steps.map(s=>`<i class="${s==='hitl_gate'?'gate':''}">${esc(s)}</i>`).join('<span>›</span>');
+  return `<div class="card">${md(p.body)}</div><div class="meta">${p.type?`<span class="badge ${cls}">${label}</span>`:''}
+    <span class="steps">${steps}</span><span class="sec">${secs?secs.toFixed(1)+' dtk':''}</span></div>`; }
+async function checkPending(){ try{ const list = await api('/hitl/pending'); const mine = list.find(e=>e.chat_id===chatId);
+  const b=$('#banner'); b.classList.toggle('on', !!mine);
+  if(mine){ $('#bleft').textContent = fmtSec(mine.remaining); $('#bfill').style.width = Math.min(100, mine.remaining/240*100)+'%';
+    $('#bmsg').textContent = `Menunggu persetujuan reviewer di Konsol II — ${mine.reason}`; } }catch(e){} }
+async function send(){ const q=$('#ask').value.trim(); if(!q||busy) return; busy=true; $('#ask').value=''; $('#ask').style.height='auto';
+  if($('#title').textContent==='Percakapan baru') $('#title').textContent = q.length>60?q.slice(0,58)+'…':q;
+  add('user', `<div class="card">${md(q)}</div>`);
+  const t = add('ai', `<div class="card"><span class="typing"><i></i><i></i><i></i></span> <span class="sec">mencari di manual…</span></div>`, 'pending');
+  poll = setInterval(checkPending, 1000); const t0 = performance.now();
+  try{ const r = await api('/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:chatId,message:q})});
+    t.querySelector('.bubble').innerHTML = `<div class="who">Agen kebijakan</div>` + render(r.reply, (performance.now()-t0)/1000);
+  }catch(e){ t.querySelector('.bubble').innerHTML = `<div class="who">Agen kebijakan</div><div class="card"><span class="badge b-bad">Galat</span> ${esc(e.message)}</div>`; }
+  clearInterval(poll); $('#banner').classList.remove('on'); busy=false; scroll(); $('#ask').focus(); }
+$('#send').onclick = send; $('#new').onclick = newChat;
+$('#ask').addEventListener('keydown', e => { if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); send(); } });
+$('#ask').addEventListener('input', e => { e.target.style.height='auto'; e.target.style.height=Math.min(160,e.target.scrollHeight)+'px'; });
+(async()=>{ try{ const i = await api('/info'); $('#dot').className='dot ok'; $('#role').textContent = 'peran: '+i.role_label; $('#mode').textContent = 'HITL: '+i.hitl_mode; }
+  catch(e){ $('#dot').className='dot bad'; $('#role').textContent='layanan tidak terjangkau'; } })();
+newChat(); hookEx();
+</script></body></html>
