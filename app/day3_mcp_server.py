@@ -183,7 +183,7 @@ def _search_for_role(query: str, top_k: int, role: str) -> Dict[str, Any]:
 @mcp.tool(annotations=READ_ONLY)
 def search_policy_documents(
     query: Annotated[str, Field(min_length=3, max_length=500, description="Search query. The manual is in English, so English keywords work best.")],
-    top_k: Annotated[int, Field(ge=1, le=10, description="Number of passages to return (1-10).")] = 3,
+    top_k: Annotated[int, Field(ge=1, le=10, description="Number of passages to return (1-10).")] = 5,
 ) -> Dict[str, Any]:
     """Search the IIMA HR Policy Manual 2023 and return the matching passages with citations.
 

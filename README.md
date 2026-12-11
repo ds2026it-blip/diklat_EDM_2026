@@ -71,7 +71,15 @@ Peran (`employee`, `manager`, `hr_admin`, ...) ditentukan **per proses server MC
 
 1. Daftarkan server MCP: Admin Panel → External Tools → `http://host.docker.internal:8090/mcp`, lalu **pasang tool itu di preset model** (terdaftar saja belum cukup). Function Calling: Native.
 2. Tempel [prompts/openwebui_system_prompt.txt](prompts/openwebui_system_prompt.txt) sebagai prompt sistem.
-3. (Opsional, agent Day-4 dengan HITL) pasang [integrations/openwebui_day4_pipe.py](integrations/openwebui_day4_pipe.py) di Admin Panel → Functions, **aktifkan toggle**, lalu pilih model "IIMA Day-4 Agent (HITL)". Keputusan HITL bisa dibalas di chat, atau di terminal dengan `.venv/bin/python app/day4_agent_service.py --hitl terminal`.
+3. (Opsional, agent Day-4 dengan HITL) pasang [integrations/openwebui_day4_pipe.py](integrations/openwebui_day4_pipe.py) di Admin Panel → Functions, **aktifkan toggle**, lalu pilih model "IIMA Day-4 Agent (HITL)". Keputusan HITL bisa dibalas di chat, di terminal layanan (`--hitl terminal`), atau lewat **dua konsol TUI** yang terpisah (tanpa Open WebUI):
+
+| Terminal | Perintah | Peran |
+|---|---|---|
+| 1 | `DAY4_ROLE=hr_admin .venv/bin/python app/day4_agent_service.py --hitl queue` | layanan agent (menyimpan antrean HITL) |
+| 2 | `.venv/bin/python app/chat_console.py` | **Konsol I**: tanya-jawab, pengganti Open WebUI ([chat_console.py](app/chat_console.py)) |
+| 3 | `.venv/bin/python app/hitl_console.py --reviewer "nama"` | **Konsol II**: gerbang HITL, tombol `y`/`n`/`c` ([hitl_console.py](app/hitl_console.py)) |
+
+Pertanyaan sensitif di Konsol I berstatus "menunggu persetujuan reviewer" sampai diputuskan di Konsol II.
 
 Rincian dan jebakan: [integrations/openwebui_notes.md](integrations/openwebui_notes.md) dan bagian 8 di [hari_4_langkah_pengerjaan.md](materi_kursus/langkah_pengerjaan/hari_4_langkah_pengerjaan.md).
 

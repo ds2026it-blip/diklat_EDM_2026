@@ -47,7 +47,13 @@ MAX_STEPS = 5   # LLM calls per question
 
 # Topics the classifier does not mark as sensitive but that HR wants a human to look at.
 EXTRA_SENSITIVE = [r"\bpay level\b", r"\bgaji\b", r"\bsalary\b", r"\bremunerasi\b"]
-EXTRA_SYSTEM = "\n\nUntuk tanggal atau waktu saat ini, gunakan tool get_current_datetime."
+EXTRA_SYSTEM = (
+    "\n\nUntuk tanggal atau waktu saat ini, gunakan tool get_current_datetime."
+    "\n\nPertanyaan luas atau berisi beberapa hal: jangan satu kueri 1-2 kata. Panggil tool beberapa kali dengan kueri "
+    "Inggris yang spesifik (3-6 kata, mis. \"pay matrix levels scales of pay\", \"organizational structure chart\"), "
+    "satu kueri per sub-topik, lalu gabungkan jawabannya. Jika hasil berupa deretan angka tanpa judul, cari ringkasan/"
+    "header tabelnya dengan kueri lain sebelum menyimpulkan."
+)
 
 
 class AgentState(TypedDict, total=False):
@@ -114,6 +120,7 @@ def hitl_gate(state: AgentState) -> Dict[str, Any]:
     reviewer = str(decision.get("reviewer", "unknown"))
     write_audit_log("hitl:decision", state["user_role"], state["question"],
                     extra={"approved": approved, "reviewer": reviewer, "reason": reason,
+                           "note": str(decision.get("note", "")),
                            "tools": [x["function"]["name"] for x in calls]})
     update: Dict[str, Any] = {"needs_hitl": True, "hitl_reason": reason,
                               "decision": {"approved": approved, "reviewer": reviewer},

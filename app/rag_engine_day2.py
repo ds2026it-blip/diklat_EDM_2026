@@ -21,6 +21,10 @@ PROMPT_FILE = Path("prompts/rag_multimodal_citation_prompt.txt")
 
 # Number of objects sent to the LLM as context.
 RETRIEVAL_LIMIT = int(os.getenv("DAY2_RETRIEVAL_LIMIT", "5"))
+# Routing lunak: tipe konten hasil klasifikasi hanya memberi bonus skor, bukan saringan. Saringan keras menyembunyikan
+# objek tabel/visual/form saat pertanyaan diparafrasekan dan diklasifikasi sebagai narasi (mis. "organizational
+# structure" tidak menemukan objek bagan organisasi). Bonus kecil menang di antara skor yang berdekatan.
+ROUTING_BONUS = float(os.getenv("DAY2_ROUTING_BONUS", "0.02"))
 
 # A restricted object only counts as "the user asked about something they cannot access"
 # when it scores at least this much. Calibrated on the 15 Day-2 objects with
@@ -138,13 +142,14 @@ def retrieve(question: str, user_role: str = "employee", limit: int = RETRIEVAL_
     allowed = allowed_access_levels(user_role)
     vector = embedding_model.encode(search_text(question)).tolist()
 
-    results = _search(vector, _build_filter(allowed, content_types), limit)
-
-    routing_fallback = False
-    if not results and content_types:
-        # Routing found nothing of the expected type: retry any type, SAME access rules.
-        results = _search(vector, _build_filter(allowed, []), limit)
-        routing_fallback = True
+    # Ambil kandidat dari SEMUA tipe (akses tetap ditegakkan di filter), beri bonus pada tipe hasil routing, urutkan ulang.
+    candidates = _search(vector, _build_filter(allowed, []), max(limit * 3, 10))
+    routed = set(content_types)
+    ranked = sorted(candidates, key=lambda r: r.score + (ROUTING_BONUS if r.payload.get("content_type") in routed else 0.0),
+                    reverse=True)
+    results = ranked[:limit]
+    # Tandai bila tak satu pun hasil bertipe yang diharapkan (semantik lama "routing_fallback").
+    routing_fallback = bool(routed) and not any(r.payload.get("content_type") in routed for r in results)
 
     blocked = None
     # Look for restricted objects of ANY content type, not only the routed ones. The classifier is a keyword
@@ -153,7 +158,7 @@ def retrieve(question: str, user_role: str = "employee", limit: int = RETRIEVAL_
     restricted = _search(vector, _build_filter(None, [], exclude_access=allowed), 1)
     if restricted:
         top_restricted = restricted[0]
-        best_accessible = results[0].score if results else 0.0
+        best_accessible = max((r.score for r in results), default=0.0)
         if top_restricted.score >= ACCESS_DENIED_MIN_SCORE and top_restricted.score > best_accessible:
             blocked = top_restricted
 

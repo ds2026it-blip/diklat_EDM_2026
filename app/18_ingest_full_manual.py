@@ -133,6 +133,7 @@ def build_objects():
     order = sorted(starts.items(), key=lambda kv: kv[1])
     now = datetime.now().isoformat()
     objects, counter = [], collections.Counter()
+    in_matrix = False
     for idx, (ch, start) in enumerate(order):
         end = order[idx + 1][1] - 1 if idx + 1 < len(order) else len(reader.pages)
         pages = [(p, clean_lines(reader.pages[p - 1].extract_text() or "")) for p in range(start, end + 1)]
@@ -140,6 +141,13 @@ def build_objects():
         for text, pa, pb, section in chunk_chapter(pages):
             counter[ch] += 1
             rule, access, sens, ctype = classify(text, ch)
+            if ch == 3:  # matriks gaji terpotong lintas potongan: semua potongan matriks ikut terbatas
+                numeric = sum(bool(re.match(r"^\d+( \d{4,6})+$", l.strip())) for l in text.splitlines())
+                if re.search(r"PAY MATRIX|scales? of pay", text, re.I) or (in_matrix and numeric >= 3):
+                    rule, access, sens, ctype = "compensation", "manager_only", "confidential", "narrative_policy"
+                    in_matrix = True
+                else:
+                    in_matrix = False
             pr = f"p.{pa}" if pa == pb else f"pp.{pa}-{pb}"
             label = f"IIMA HR Policy Manual 2023, Chapter {ch} — {title}" + (f", {section}" if section else "") + f", PDF {pr}"
             objects.append({
@@ -152,7 +160,32 @@ def build_objects():
                 "page_start": pa, "page_end": pb, "section_title": section or None,
                 "clause_number": None, "citation_label": label, "text": text, "created_at": now,
             })
+    objects.append(pay_matrix_summary(objects, now))
     return objects
+
+
+def pay_matrix_summary(objects, now):
+    """Ringkasan matriks gaji 7th CPC yang dihitung dari data (bukan ditulis tangan), agar pertanyaan
+    'ada berapa level / tertinggi' bisa dijawab walau tabelnya terpotong di beberapa potongan."""
+    chunks = [o for o in objects if o["chunk_id"].startswith("IIMA-HR-AUTO-C03-") and o["access_level"] == "manager_only"]
+    text = "\n".join(o["text"] for o in chunks)
+    header = next(l.split()[1:] for l in text.splitlines() if re.match(r"^Level 1 2 3 ", l))
+    rows = [list(map(int, l.split()[1:])) for l in (x.strip() for x in text.splitlines()) if re.match(r"^\d+( \d{4,6})+$", l)]
+    pages = [o["page_start"] for o in chunks] + [o["page_end"] for o in chunks]
+    lines = ["7th CPC Pay Matrix summary (computed from the manual's table; Scales of Pay).",
+             f"The matrix has {len(rows)} pay indexes (rows 1-{len(rows)}) and {len(header)} Pay Level columns: {', '.join(header)}.",
+             f"Highest Pay Level column: Level {header[-1]}; the highest value in the matrix is {max(max(r) for r in rows)}.",
+             "Per Pay Level: starting value (index 1) and highest value (last index):"]
+    for i, lv in enumerate(header):
+        col = [r[i] for r in rows if len(r) > i]
+        lines.append(f"Level {lv}: starts {col[0]}, highest {col[-1]}, {len(col)} indexes.")
+    return {**DOC_META, "chunk_id": "IIMA-HR-AUTO-C03-SUM", "content_type": "table", "source_object_type": "auto_chunk",
+            "policy_domain": "Scales of Pay", "sensitivity": "confidential", "access_level": "manager_only",
+            "retrieval_priority": "high", "sensitivity_rule": "compensation",
+            "chapter_number": "Chapter 3", "chapter_title": "Recruitment / Scales of Pay", "page_start": min(pages),
+            "page_end": max(pages), "section_title": "7TH CPC PAY MATRIX SUMMARY", "clause_number": None,
+            "citation_label": f"IIMA HR Policy Manual 2023, Scales of Pay (7th CPC Pay Matrix), PDF pp.{min(pages)}-{max(pages)}",
+            "text": "\n".join(lines), "created_at": now}
 
 
 def write_report(objects):

@@ -146,6 +146,16 @@ Chat itu satu arah (pesan masuk, balasan keluar), padahal `interrupt()` perlu ke
 
 Alasan tidak mengubah `day4_mcp_agent.py`: pola `approver` sudah memisahkan "cara meminta keputusan" dari "logika graph". Itu contoh desain yang memudahkan penggantian antarmuka (CLI, chat, terminal).
 
+**Mode `queue` + dua konsol TUI (tanpa Open WebUI).** Mode ketiga memisahkan penanya dan reviewer menjadi dua aplikasi Textual yang terpisah:
+
+- **Konsol I, `app/chat_console.py` (tanya-jawab, pengganti Open WebUI).** Mengirim pertanyaan ke layanan lewat `/chat` (jalur yang sama dengan Pipe), menampilkan jawaban sebagai Markdown dalam panel dengan lencana tipe jawaban (`search_results`, `access_denied`, `hitl_rejected`, ...), jalur langkah graph, dan lama proses. Saat pertanyaan ditahan gerbang HITL, status berubah menjadi "menunggu persetujuan reviewer di Konsol II" lengkap dengan sisa waktu (diambil dari `/hitl/pending` untuk `chat_id` miliknya). Tombol: Enter kirim, Ctrl+N percakapan baru, Ctrl+L bersihkan.
+- **Konsol II, `app/hitl_console.py` (gerbang HITL).** Hanya menampilkan permintaan persetujuan dari pihak mana pun dan mekanik keputusannya: antrean + detail (risiko, pertanyaan, tool dan argumen, hitung mundur), `y` setujui, `n` tolak, `c` catatan, bel dan notifikasi saat ada permintaan baru, riwayat keputusan. Catatan ikut masuk audit log (`hitl:decision`, kolom `note`).
+- **Layanan (`--hitl queue`)** menaruh tiap permintaan di antrean dan membuka `GET /info`, `GET /hitl/pending`, `GET /hitl/history`, `POST /hitl/{id}/decision`. Waktu habis (240 detik, di bawah batas tunggu Pipe) = ditolak. Open WebUI/Pipe tetap bisa dipakai bersamaan; permintaannya juga masuk ke Konsol II.
+
+Catatan proses: desain pertama (panel `rich` di dalam layanan, lalu konsol reviewer tunggal) salah menafsirkan permintaan karena tidak ditanyakan dulu. Yang dimaksud adalah dua konsol: tanya-jawab dan gerbang HITL.
+
+Uji (headless, Textual pilot + layanan di port 8092): Konsol I menjawab "cuti ayah" (PATERNITY 15 hari, p.83); pertanyaan pay level menahan Konsol I dengan status menunggu HITL, antrean memuat permintaan milik `chat_id` Konsol I, lalu keputusan setuju (dikirim seperti Konsol II) membuat jawaban "Pay Level 11 (p.37)" tampil. Konsol II diuji terpisah (setuju, tolak + catatan, audit `note`). Bug yang ditemukan: traceback saat Konsol II ditutup ketika polling masih berjalan (diperbaiki dengan pengaman `is_running`). **Belum diuji:** tampilan visual berwarna di terminal sungguhan dan dua konsol berjalan bersamaan di dua terminal nyata.
+
 ### 8.4 Langkah pemasangan
 
 1. Pastikan server MCP HTTP hidup (`scripts/start_stack.sh [role]`).
@@ -157,7 +167,7 @@ Alasan tidak mengubah `day4_mcp_agent.py`: pola `approver` sudah memisahkan "car
 4. **Aktifkan toggle** fungsi itu (lihat jebakan 1).
 5. Chat baru, pilih model **IIMA Day-4 Agent (HITL)**, tanyakan: "Apa pay level untuk Assistant General Manager?"
 
-Variabel lingkungan layanan: `DAY4_MCP_URL` (default `http://172.17.0.1:8090/mcp`), `DAY4_ROLE` (label audit, default `employee`), `DAY4_HITL` (`chat` atau `terminal`). Opsi CLI: `--host`, `--port`, `--hitl`.
+Variabel lingkungan layanan: `DAY4_MCP_URL` (default `http://172.17.0.1:8090/mcp`), `DAY4_ROLE` (label audit, default `employee`), `DAY4_HITL` (`chat`, `terminal`, atau `queue`). Konsol I: `.venv/bin/python app/chat_console.py [--url ...]`; Konsol II: `.venv/bin/python app/hitl_console.py [--url ...] [--reviewer nama]`. Opsi CLI: `--host`, `--port`, `--hitl`.
 
 ### 8.5 Hasil uji
 
@@ -238,9 +248,55 @@ Sebelumnya sistem hanya tahu 15 objek tulisan tangan (sebagian besar Chapter 6).
 
 **Cek cepat sebagai `employee`:** cuti ayah tetap ke objek `PATERNITY-5.7.1` (0,89); pay level AGM tetap diblokir (`PAYLEVEL-AGM` 0,81); pertanyaan baru dari bab lain menemukan potongan yang benar (fasilitas medis p.117, rumah dinas p.153, training induksi p.163, retensi dokumen p.206, LTC p.132). "Prosedur klaim LTC" menempatkan potongan yang benar di urutan 2-3, bukan 1, karena singkatan LTC. **Belum dilakukan:** regresi penuh (`16_run_all_tests.py`); tes lama dirancang untuk 15 objek, jadi skor dan ambang `access_denied` bisa bergeser.
 
+### 9.1 Pertanyaan yang tidak terjawab: routing lunak dan top_k 5
+
+Setelah ingest penuh, pengguna melaporkan banyak pertanyaan di Konsol I tidak terjawab. Audit log dan replay kueri menunjukkan empat penyebab: (1) topik memang tidak ada di manual (cuti sakit: kata "sick" hanya sekali, dalam konteks asuransi), (2) **routing tipe konten adalah saringan keras**, (3) pertanyaan umum diubah LLM menjadi kueri 1-2 kata ("positions") dengan skor datar 0,64-0,68, (4) tabel *Recruitment Criteria* masuk sebagai teks mentah.
+
+Dua perbaikan dikerjakan (pasal 2 dan sebagian 3):
+- **Routing lunak** di `rag_engine_day2.retrieve()`: kandidat diambil dari semua tipe (akses tetap di filter), tipe hasil klasifikasi mendapat bonus skor `DAY2_ROUTING_BONUS=0.02`, lalu diurutkan ulang. Sebelumnya "organizational structure" diklasifikasi sebagai narasi sehingga objek bagan organisasi (`visual_caption`) tersaring habis; sekarang peringkat 1 (0,73). Bonus 0,05 terlalu besar (narasi 0,69+0,05 mengalahkan bagan 0,73), maka dipilih 0,02. `routing_fallback` kini berarti "tak satu pun hasil bertipe yang diharapkan". Perbandingan skor gerbang `access_denied` memakai skor tertinggi di antara hasil, bukan hasil pertama.
+- **top_k default 3 menjadi 5** pada tool `search_policy_documents` (server Day-3 dan base).
+
+Cek: guardrail 23 dari 23 lulus; replay: pay level AGM sebagai `employee` tetap diblokir, cuti ayah 0,82, cuti melahirkan 0,82. **Belum dikerjakan:** petunjuk agar LLM memecah pertanyaan luas menjadi beberapa kueri spesifik, dan parsing ulang tabel *Recruitment Criteria* per baris jabatan. Regresi penuh tidak dijalankan.
+
+Salinan sebelum perubahan: berkas cadangan di folder scratchpad (`rag_engine_day2.before_softrouting.py`).
+
 ## Yang masih terbuka (lihat backlog)
 
 - ~~Preset model Open WebUI~~: selesai dan terverifikasi lewat audit log. Masih disarankan mengulang contoh cuti ayah vs hukum Indonesia dan pertanyaan pay level sebagai `employee`.
 - HITL: identitas pemberi persetujuan dan checkpointer persisten (Pipe dan HITL via Open WebUI: selesai, bagian 8).
 - Retrieval Indonesia → Inggris. Cakupan 15 halaman sudah diperluas ke seluruh manual (bagian 9).
 - Keputusan manusia: matriks akses, kebijakan pengungkapan keberadaan dokumen, skor evaluasi manual, B-10 LiteLLM.
+
+### 9.2 Matriks gaji: kebocoran akses dan jawaban tidak maksimal
+
+**Gejala.** Di Konsol I, "berapa pay level tertinggi?" dan "ada berapa pay level di manual?" dijawab buruk, padahal HITL sudah disetujui dan tool dipanggil.
+
+**Diagnosis (dari `data/reports/day2b/audit_log.jsonl`).** Log menunjukkan kueri LLM `pay level` mengembalikan 5 chunk: `PAYLEVEL-AGM`, `C03-034`, `C08-010`, `C03-036`, `C03-037`. Jadi retrieval benar; masalahnya pada **bentuk data**:
+1. 7th CPC Pay Matrix (hal. 37-39) adalah tabel 40 baris x 19 kolom yang masuk sebagai teks mentah pypdf, terpotong di 4 chunk (`C03-034` s.d. `C03-037`).
+2. Header kolom (Pay Band, Grade Pay, Level 1-18 dan 13A) hanya ada di `C03-034`, tercampur dengan tabel kriteria rekrutmen. Chunk lain hanya deretan angka tanpa label, sehingga LLM tidak bisa menjawab "tertinggi" atau "berapa level".
+3. **Celah akses:** aturan `scales? of pay` hanya mengenai `C03-034` (`manager_only`). `C03-035` s.d. `C03-037` memuat angka gaji yang sama tetapi `public_internal`, jadi `employee` berpotensi membacanya dan gerbang `access_denied` tidak menahannya.
+
+**Perbaikan 1: penandaan.** Di `build_objects()` (`app/18_ingest_full_manual.py`), khusus bab 3 ada penanda `in_matrix`. Chunk yang memuat "PAY MATRIX" atau "scales of pay" menjadi `manager_only` (aturan `compensation`), dan chunk sesudahnya ikut terbatas selama berisi >= 3 baris angka (regex `^\d+( \d{4,6})+$`). Hasil: `manager_only` naik dari 1 ke 4 chunk, ditambah ringkasan di bawah.
+
+**Perbaikan 2: chunk ringkasan yang dihitung dari data.** Fungsi `pay_matrix_summary()` mengurai baris angka dan header `Level 1 2 3 ...` dari chunk matriks, lalu membuat satu chunk `IIMA-HR-AUTO-C03-SUM` (`content_type=table`, `manager_only`, `retrieval_priority=high`, sitasi PDF pp.37-39). Isi: 40 indeks, 19 kolom Level (1-13, 13A, 14-18), nilai tertinggi di matriks 250000 (Level 18), serta nilai awal dan tertinggi per Level. Tidak ditulis tangan, jadi ikut berubah jika PDF berubah.
+- Bug yang ditemukan saat verifikasi: hanya 39 baris terbaca karena baris "` 39 ...`" diawali spasi. Diperbaiki dengan `strip()` pada deteksi dan parsing; kini 40 baris.
+- Level 17 dan 18 hanya punya 1 indeks (kolom kanan lebih pendek), wajar menurut bentuk tabelnya.
+
+**Perbaikan 3: petunjuk pemecahan kueri.** `EXTRA_SYSTEM` di `app/day4_mcp_agent.py` ditambah aturan: untuk pertanyaan luas, jangan satu kueri 1-2 kata; panggil tool beberapa kali dengan kueri Inggris spesifik 3-6 kata (satu per sub-topik), lalu gabungkan; bila hasil berupa angka tanpa judul, cari header/ringkasan tabel dahulu. Hanya memengaruhi agen Day-4 (Open WebUI langsung memakai prompt sistem sendiri). Aktif setelah layanan agen di-restart (proses lama masih memakai kode lama).
+
+**Langkah yang dijalankan.** `app/18_ingest_full_manual.py --dry-run` (cek 336 chunk: public 328, manager_only 5, hr_only 3), lalu tanpa `--dry-run` untuk indeks ulang (351 titik di Qdrant), lalu restart server MCP sebagai `hr_admin` (`scripts/start_stack.sh hr_admin`).
+
+**Verifikasi.**
+| Peran | Kueri | Hasil |
+|---|---|---|
+| employee | pay level / highest pay level in pay matrix / 7th CPC pay matrix | `blocked` (matriks tidak dikembalikan) |
+| hr_admin | highest pay level in pay matrix | `C03-SUM` peringkat 1 (0,81) |
+| hr_admin | 7th CPC pay matrix | `C03-SUM` peringkat 1 (0,82) |
+| semua | `10b_test_guardrails.py` | 23 dari 23 lulus |
+
+**Pelajaran.**
+- Jawaban "tidak maksimal" sering bukan salah retrieval, tetapi tabel yang terpotong tanpa header. Periksa isi chunk di log audit sebelum menyetel skor.
+- Penandaan sensitif per chunk harus mengikuti **unit logis** (satu tabel), bukan kata kunci per potongan, kalau tidak sebagian angka bocor.
+- Ringkasan terhitung untuk tabel besar lebih andal daripada berharap LLM membaca ratusan angka mentah.
+
+**Belum dikerjakan / keterbatasan.** Tabel Recruitment Criteria (hal. 23-37) masih teks mentah per baris; regresi penuh `16_run_all_tests.py` belum dijalankan; penandaan tetap heuristik, bukan keputusan HR; layanan agen perlu di-restart oleh pengguna; server MCP masih berperan `hr_admin` (kembalikan ke `employee` setelah demo).
